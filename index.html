@@ -1,337 +1,2058 @@
 
-<!-- ========================================= -->
-<!-- DARK MODE FEATURE - VERSION 1.1           -->
-<!-- ========================================= -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff8e5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+
+<title>Spelling Bee Adventure</title>
 
 <style>
-
-html[data-theme="dark"] {
-
-    color-scheme: dark;
-
-    --ink: #F4EEFF;
-    --muted: #BDB3CF;
-    --purple: #9165D0;
-    --purple-dark: #C5A4FA;
-    --honey: #FFD36B;
-    --paper: #202233;
-    --line: #37394E;
-    --green: #86E5A8;
-    --shadow: 0 12px 35px #00000030;
+:root {
+    color-scheme: light;
+    --ink: #29243b;
+    --muted: #70677e;
+    --purple: #6842a1;
+    --purple-dark: #4c297e;
+    --honey: #ffd36b;
+    --paper: #fffdf8;
+    --line: #e9dfce;
+    --green: #216e43;
+    --shadow: 0 12px 35px #4c297e12;
 }
 
-/* Dark background */
+* {
+    box-sizing: border-box;
+}
 
-html[data-theme="dark"] body {
-
+body {
+    margin: 0;
     background:
-        radial-gradient(
-            ellipse at 10% 0%,
-            #30233F 0,
-            transparent 45%
-        ),
-        radial-gradient(
-            ellipse at 100% 30%,
-            #24233F 0,
-            transparent 45%
-        ),
-        #11131F;
-
+        radial-gradient(ellipse at 10% 0%, #ffedb3 0, transparent 42%),
+        radial-gradient(ellipse at 100% 30%, #eee5ff 0, transparent 45%),
+        #fff8e9;
     color: var(--ink);
+    font: 16px/1.5 system-ui, -apple-system, BlinkMacSystemFont,
+          'Segoe UI', sans-serif;
+    min-height: 100vh;
 }
 
-/* Cards and panels */
-
-html[data-theme="dark"] .panel,
-html[data-theme="dark"] .stat,
-html[data-theme="dark"] .word-card {
-
-    background: #202233;
-    border-color: #37394E;
+button, input, select {
+    font: inherit;
 }
 
-/* Game selection */
-
-html[data-theme="dark"] .mode {
-
-    background: #292B40;
-    border-color: #45465F;
-    color: #F4EEFF;
+button {
+    cursor: pointer;
+    touch-action: manipulation;
 }
 
-html[data-theme="dark"]
-.mode[aria-pressed="true"] {
-
-    background: #393052;
-    border-color: #AD83E8;
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 3px solid #ad75e5;
+    outline-offset: 3px;
 }
 
-html[data-theme="dark"] .mode .emoji {
-
-    background: #443850;
+button:disabled {
+    cursor: default;
 }
 
-/* Input fields */
-
-html[data-theme="dark"] select,
-html[data-theme="dark"] .entry {
-
-    background: #191B2A;
-    color: #F4EEFF;
-    border-color: #66577C;
+main {
+    max-width: 820px;
+    margin: auto;
+    padding: 24px 18px calc(28px + env(safe-area-inset-bottom));
 }
 
-html[data-theme="dark"] .entry::placeholder {
-
-    color: #A69AB8;
-}
-
-/* Secondary buttons */
-
-html[data-theme="dark"] .secondary {
-
-    background: #342A49;
-    color: #DFC9FF;
-    border-color: #59466F;
-}
-
-html[data-theme="dark"] .icon-btn {
-
-    background: #292B40;
-    color: #F4EEFF;
-    border-color: #45465F;
-}
-
-/* Primary buttons */
-
-html[data-theme="dark"] .btn {
-
-    background: #7951B2;
-    color: #FFFFFF;
-    box-shadow: 0 4px 0 #51337C;
-}
-
-html[data-theme="dark"] .btn:hover {
-
-    background: #68429D;
-}
-
-/* Letter tiles and slots */
-
-html[data-theme="dark"] .slot {
-
-    background: #342A49;
-    color: #EAD9FF;
-    border-color: #A985DA;
-}
-
-html[data-theme="dark"] .tile {
-
-    background: #FFE3A0;
-    color: #594016;
-}
-
-/* Progress indicators */
-
-html[data-theme="dark"] .track {
-
-    background: #35364B;
-}
-
-html[data-theme="dark"] .pill {
-
-    background: #393052;
-    color: #DCC5FF;
-}
-
-/* Feedback messages */
-
-html[data-theme="dark"] .feedback {
-
-    background: #463820;
-    color: #FFDA8A;
-}
-
-html[data-theme="dark"] .feedback.good {
-
-    background: #193D2B;
-    color: #98E8B1;
-}
-
-/* Theme toggle button */
-
-header > div:nth-child(2) {
-
-    flex: 1;
-    min-width: 0;
-}
-
-#theme-toggle {
-
+header {
     display: flex;
     align-items: center;
-    justify-content: center;
+    gap: 12px;
+    margin-bottom: 24px;
+}
 
-    flex-shrink: 0;
+.logo {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 60px;
+    height: 60px;
+    border-radius: 20px;
+    background: #ffda7d;
+    font-size: 35px;
+    box-shadow: 0 5px 0 #edbb4f;
+}
 
-    width: 46px;
-    height: 46px;
+header h1 {
+    font-size: clamp(21px, 4.5vw, 31px);
+    line-height: 1.12;
+    margin: 0;
+    letter-spacing: -.9px;
+}
 
-    border: 1px solid var(--line);
-    border-radius: 15px;
+header p {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 4px 0 0;
+    font-weight: 650;
+}
 
+h2, h3, p {
+    margin-top: 0;
+}
+
+h2 {
+    font-size: clamp(25px, 5vw, 38px);
+    line-height: 1.12;
+    letter-spacing: -.8px;
+    margin-bottom: 10px;
+}
+
+h3 {
+    font-size: 19px;
+    margin-bottom: 10px;
+}
+
+.eyebrow {
+    font-size: 12px;
+    letter-spacing: 1.4px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--purple);
+    margin-bottom: 8px;
+}
+
+.muted {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.panel {
     background: var(--paper);
-    color: var(--ink);
-
-    font-size: 24px;
-    cursor: pointer;
-
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: clamp(16px, 4vw, 28px);
     box-shadow: var(--shadow);
-
-    transition:
-        background .2s,
-        transform .2s;
+    margin-bottom: 15px;
 }
 
-#theme-toggle:active {
-
-    transform: scale(.92);
+.welcome {
+    display: flex;
+    gap: 12px;
+    align-items: center;
 }
 
+.welcome > div:first-child {
+    flex: 1;
+}
+
+.honey-art {
+    flex: none;
+    width: 90px;
+    height: 100px;
+    display: grid;
+    place-items: center;
+    font-size: 65px;
+    transform: rotate(-10deg);
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+    margin-bottom: 14px;
+}
+
+.stat {
+    background: #fffdf8;
+    border: 1px solid var(--line);
+    border-radius: 17px;
+    padding: 12px 5px;
+    text-align: center;
+}
+
+.stat strong {
+    display: block;
+    font-size: clamp(20px, 5vw, 27px);
+    color: var(--purple-dark);
+    font-variant-numeric: tabular-nums;
+}
+
+.stat span {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.3;
+}
+
+.track {
+    height: 10px;
+    background: #eee6d6;
+    overflow: hidden;
+    border-radius: 20px;
+    margin: 8px 0 17px;
+}
+
+.track > div {
+    height: 100%;
+    background: linear-gradient(90deg, #f6bd43, #a56ddb);
+    border-radius: 20px;
+    transition: width .2s;
+}
+
+.mode {
+    display: flex;
+    align-items: center;
+    text-align: left;
+    gap: 12px;
+    width: 100%;
+    padding: 13px;
+    border: 2px solid #ebe2f1;
+    background: #fff;
+    border-radius: 17px;
+    color: var(--ink);
+    margin-bottom: 9px;
+}
+
+.mode[aria-pressed="true"] {
+    border-color: #8e60c5;
+    background: #f5edff;
+}
+
+.mode .emoji {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    background: #f6e9ce;
+    border-radius: 13px;
+    font-size: 25px;
+    flex: none;
+}
+
+.mode strong,
+.mode small {
+    display: block;
+}
+
+.mode small {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.mode .radio {
+    margin-left: auto;
+    flex: none;
+    border: 2px solid #c8b7d7;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+}
+
+.mode[aria-pressed="true"] .radio {
+    border: 6px solid var(--purple);
+}
+
+.fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 17px 0;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: 750;
+    margin-bottom: 5px;
+}
+
+select {
+    width: 100%;
+    min-height: 46px;
+    border: 1px solid #cdbddd;
+    border-radius: 12px;
+    background: #fff;
+    color: var(--ink);
+    padding: 10px 7px;
+}
+
+.btn {
+    border: 0;
+    border-radius: 14px;
+    background: var(--purple);
+    color: white;
+    min-height: 48px;
+    padding: 12px 18px;
+    font-weight: 800;
+    box-shadow: 0 4px 0 var(--purple-dark);
+}
+
+.btn:hover {
+    background: var(--purple-dark);
+}
+
+.btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 var(--purple-dark);
+}
+
+.wide {
+    width: 100%;
+    display: block;
+}
+
+.secondary {
+    min-height: 44px;
+    border: 1px solid #dac9ec;
+    color: var(--purple-dark);
+    background: #f6efff;
+    font-weight: 700;
+    border-radius: 12px;
+    padding: 9px 13px;
+}
+
+.plain {
+    background: none;
+    border: 0;
+    color: var(--purple-dark);
+    font-size: 14px;
+    min-height: 44px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    padding: 8px;
+}
+
+.actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 15px 0;
+}
+
+.question {
+    text-align: center;
+}
+
+.question h2 {
+    font-size: clamp(25px, 6vw, 34px);
+}
+
+.clue {
+    font-size: clamp(18px, 4vw, 23px);
+    font-weight: 650;
+    max-width: 510px;
+    margin: 17px auto 9px;
+    line-height: 1.4;
+}
+
+.speak {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #ffdf8a;
+    color: #50370b;
+    border: 1px solid #eab94b;
+    border-radius: 14px;
+    padding: 13px 18px;
+    font-weight: 800;
+    min-height: 48px;
+}
+
+.letters {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin: 18px 0;
+}
+
+.tile {
+    width: clamp(37px, 10vw, 53px);
+    height: clamp(44px, 12vw, 57px);
+    border: 1px solid #e7b94d;
+    border-bottom: 4px solid #dca839;
+    border-radius: 11px;
+    background: #ffe3a0;
+    color: #594016;
+    font-size: 24px;
+    font-weight: 850;
+}
+
+.tile:disabled {
+    opacity: .25;
+}
+
+.slot {
+    display: grid;
+    place-items: center;
+    width: clamp(30px, 8vw, 46px);
+    height: 49px;
+    border-radius: 9px 9px 4px 4px;
+    border-bottom: 3px solid #9b7abf;
+    background: #f3eafa;
+    color: #4c297e;
+    font-size: 24px;
+    font-weight: 800;
+}
+
+.entry {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+    margin: 15px auto 0;
+    border: 2px solid #bca6d7;
+    border-radius: 14px;
+    background: white;
+    min-height: 60px;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-align: center;
+    padding: 10px;
+    color: var(--ink);
+}
+
+.feedback {
+    margin: 14px 0;
+    padding: 12px;
+    border-radius: 13px;
+    background: #fff0cd;
+    color: #775018;
+    font-weight: 650;
+}
+
+.feedback.good {
+    background: #e3f6e9;
+    color: var(--green);
+}
+
+.feedback:empty {
+    display: none;
+}
+
+.answer {
+    font-size: 28px;
+    letter-spacing: 4px;
+    font-weight: 850;
+    color: var(--purple-dark);
+    margin: 12px 0;
+}
+
+.review {
+    list-style: none;
+    margin: 10px 0 18px;
+    padding: 0;
+    text-align: left;
+    max-height: 280px;
+    overflow: auto;
+}
+
+.review li {
+    border-bottom: 1px solid var(--line);
+    padding: 9px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.review li span {
+    font-size: 13px;
+    color: var(--muted);
+    display: block;
+}
+
+.review li strong {
+    font-size: 17px;
+}
+
+.icon-btn {
+    border: 1px solid var(--line);
+    background: #fff;
+    border-radius: 10px;
+    padding: 8px;
+    min-width: 44px;
+    min-height: 44px;
+}
+
+.footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 18px;
+}
+
+.big-emoji {
+    font-size: 67px;
+    line-height: 1.2;
+    margin: 0 0 12px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.split {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.pill {
+    font-size: 12px;
+    background: #eee4ff;
+    color: var(--purple-dark);
+    border-radius: 30px;
+    padding: 5px 9px;
+    font-weight: 750;
+}
+
+.word-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 9px;
+}
+
+.word-card {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px;
+    background: white;
+}
+
+.word-card strong {
+    display: block;
+}
+
+.word-card small {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.word-card .icon-btn {
+    margin-top: 8px;
+}
+
+.progress-note {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 0 0 12px;
+}
+
+.menu-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 13px;
+}
+
+.menu-actions button {
+    flex: 1;
+}
+
+.sr {
+    position: absolute;
+    clip: rect(0, 0, 0, 0);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+@media (max-width: 380px) {
+    main {
+        padding-left: 11px;
+        padding-right: 11px;
+    }
+
+    .fields {
+        grid-template-columns: 1fr;
+    }
+
+    .honey-art {
+        width: 62px;
+        font-size: 48px;
+    }
+
+    .panel {
+        padding: 14px;
+    }
+
+    .letters {
+        gap: 4px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
+}
 </style>
+</head>
+
+<body>
+
+<main>
+
+<header>
+    <div class="logo" aria-hidden="true">🐝</div>
+    <div>
+        <h1>Spelling Bee Adventure</h1>
+        <p>GRADE 1 · 2026 FINALS</p>
+    </div>
+</header>
+
+<div id="app"></div>
+
+<footer class="footer">
+    Made for little spelling champions.
+    No ads, accounts or timers.
+    <br>
+    Word list: Grade 1 2026 Spelling Bee Finals.
+</footer>
+
+</main>
 
 <script>
 
-(function () {
+'use strict';
 
-    'use strict';
+// ==================================================
+// SPELLING BEE WORD LIST — ALL 58 WORDS
+// ==================================================
 
-    const THEME_KEY =
-        'spelling-bee-theme';
+const WORDS = [
+    ["deep", "Going far down below the surface."],
+    ["happy", "Feeling glad or full of joy."],
+    ["bump", "To hit something by accident."],
+    ["bear", "A large animal with thick fur."],
+    ["count", "To say numbers in order to find out how many."],
+    ["dunk", "To dip something into a liquid."],
+    ["feet", "The parts of your body you stand on."],
+    ["cold", "Having a low temperature."],
+    ["alone", "By yourself."],
+    ["click", "To make a short, sharp sound."],
+    ["miss", "To feel sad because someone is away."],
+    ["shirt", "Clothing worn on the upper body."],
+    ["roof", "The top covering of a building."],
+    ["here", "In this place."],
+    ["lamp", "An object that gives light."],
+    ["lost", "Unable to find your way."],
+    ["lunch", "A meal eaten around the middle of the day."],
+    ["drift", "To move slowly with wind or water."],
+    ["please", "A polite word used when asking for something."],
+    ["spill", "To accidentally let liquid fall out of a container."],
+    ["tired", "Feeling like you need to rest."],
+    ["large", "Big in size."],
+    ["lake", "A body of water surrounded by land."],
+    ["grab", "To take hold of something quickly."],
+    ["juice", "The liquid that comes from fruits or vegetables."],
+    ["nook", "A small, cozy corner."],
+    ["shops", "Places where people buy things."],
+    ["spot", "A small mark or a particular place."],
+    ["world", "Earth and everything on it."],
+    ["math", "The study of numbers, shapes, and patterns."],
+    ["pick", "To choose something."],
+    ["soap", "Something used to wash your hands or body."],
+    ["tools", "Objects that help you do a job."],
+    ["green", "The color of grass."],
+    ["muddy", "Covered with wet dirt."],
+    ["ripe", "Ready to eat, like fruit that has finished growing."],
+    ["sign", "A notice that gives information or directions."],
+    ["soup", "A food made with broth or another liquid."],
+    ["warm", "A little hot in a comfortable way."],
+    ["fresh", "Recently made, picked, or prepared."],
+    ["learn", "To gain knowledge or a new skill."],
+    ["frosty", "Covered with a thin layer of ice crystals."],
+    ["crisp", "Firm and crunchy."],
+    ["shape", "The form or outline of something."],
+    ["splash", "To scatter drops of water or another liquid."],
+    ["mushy", "Very soft and easy to squish."],
+    ["group", "People or things together."],
+    ["spine", "The row of bones down your back."],
+    ["straps", "Long, narrow strips that hold something in place."],
+    ["feast", "A large, special meal."],
+    ["eagle", "A large bird with sharp claws and strong wings."],
+    ["berries", "Small fruits such as blueberries."],
+    ["caves", "Hollow places in rock or underground."],
+    ["blanket", "A large piece of cloth that keeps you warm."],
+    ["catch", "To grab and hold something that is moving."],
+    ["updo", "A hairstyle with the hair pinned up."],
+    ["mule", "An animal whose parents are a horse and a donkey."],
+    ["glow", "To give off a steady light."]
+];
 
-    const root =
-        document.documentElement;
+// ==================================================
+// LOCAL STORAGE AND SAVED PROGRESS
+// ==================================================
 
-    // Create theme toggle button.
+const app = document.getElementById('app');
+const KEY = 'spelling-bee-adventure-v1';
 
-    const themeButton =
-        document.createElement('button');
+const defaults = () => ({
+    stars: 0,
+    rounds: 0,
+    words: {}
+});
 
-    themeButton.id = 'theme-toggle';
-    themeButton.type = 'button';
+let progress = defaults();
+let storageAvailable = true;
 
-    // Insert button into website header.
+try {
+    const raw = localStorage.getItem(KEY);
 
-    document.querySelector('header')
-        .appendChild(themeButton);
+    if (raw) {
+        const p = JSON.parse(raw);
 
-    // Apply selected theme.
-
-    function applyTheme(theme) {
-
-        const dark = theme === 'dark';
-
-        root.setAttribute(
-            'data-theme',
-            dark ? 'dark' : 'light'
-        );
-
-        themeButton.textContent =
-            dark ? '☀️' : '🌙';
-
-        themeButton.title =
-            dark
-                ? 'Switch to light mode'
-                : 'Switch to dark mode';
-
-        themeButton.setAttribute(
-            'aria-label',
-            themeButton.title
-        );
-
-        const themeMeta =
-            document.querySelector(
-                'meta[name="theme-color"]'
-            );
-
-        if (themeMeta) {
-
-            themeMeta.setAttribute(
-                'content',
-                dark ? '#11131F' : '#FFF8E5'
-            );
+        if (p && typeof p.words === 'object' && p.words) {
+            progress = {
+                ...defaults(),
+                ...p
+            };
         }
     }
+} catch (e) {
+    storageAvailable = false;
+}
 
-    // Load previously saved preference.
-
-    let savedTheme = null;
-
+function save() {
     try {
-
-        savedTheme =
-            localStorage.getItem(THEME_KEY);
-
-    } catch (error) {
-
-        console.warn(
-            'Theme preference unavailable.'
+        localStorage.setItem(
+            KEY,
+            JSON.stringify(progress)
         );
+
+        storageAvailable = true;
+
+    } catch (e) {
+        storageAvailable = false;
+    }
+}
+
+// ==================================================
+// GAME VARIABLES
+// ==================================================
+
+let mode = 'tiles';
+let group = 'all';
+let size = 10;
+
+let round = [];
+let index = 0;
+let roundStars = 0;
+let firstTry = 0;
+let completed = 0;
+let streak = 0;
+let missed = [];
+let state = {};
+let view = 'home';
+
+const modes = [
+    [
+        'tiles',
+        '🧩',
+        'Letter Builder',
+        'Tap the mixed-up letters in the right order.'
+    ],
+    [
+        'spell',
+        '✏️',
+        'Spelling Champion',
+        'Hear the word, then type it with optional hints.'
+    ],
+    [
+        'final',
+        '🏆',
+        'Spelling Bee Finals',
+        'One attempt per word, just like a spelling bee.'
+    ]
+];
+
+// ==================================================
+// HELPER FUNCTIONS
+// ==================================================
+
+const $ = id => document.getElementById(id);
+
+const shuffle = a => {
+    a = [...a];
+
+    for (let j = a.length - 1; j > 0; j--) {
+        const k = Math.floor(Math.random() * (j + 1));
+
+        [a[j], a[k]] = [a[k], a[j]];
     }
 
-    // Follow device appearance on first visit.
+    return a;
+};
 
-    const deviceTheme =
-        window.matchMedia(
-            '(prefers-color-scheme: dark)'
-        ).matches
-            ? 'dark'
-            : 'light';
+const esc = s => String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 
-    const initialTheme =
-        savedTheme === 'dark' ||
-        savedTheme === 'light'
-            ? savedTheme
-            : deviceTheme;
+const mastered = () =>
+    WORDS.filter(
+        w => progress.words[w[0]]?.mastered
+    ).length;
 
-    applyTheme(initialTheme);
-
-    // Switch between light and dark mode.
-
-    themeButton.addEventListener(
-        'click',
-        function () {
-
-            const currentTheme =
-                root.getAttribute('data-theme');
-
-            const newTheme =
-                currentTheme === 'dark'
-                    ? 'light'
-                    : 'dark';
-
-            applyTheme(newTheme);
-
-            // Save preference for future visits.
-
-            try {
-
-                localStorage.setItem(
-                    THEME_KEY,
-                    newTheme
-                );
-
-            } catch (error) {
-
-                console.warn(
-                    'Unable to save theme.'
-                );
-            }
-        }
+const needsPractice = () =>
+    WORDS.filter(
+        w => progress.words[w[0]]?.review
     );
 
-})();
+const groupWords = () =>
+    WORDS.filter(([w]) =>
+        group === 'all' ||
+        (group === 'short' && w.length <= 4) ||
+        (group === 'medium' && w.length === 5) ||
+        (group === 'long' && w.length >= 6)
+    );
+
+const stat = (n, l) => `
+    <div class="stat">
+        <strong>${n}</strong>
+        <span>${l}</span>
+    </div>
+`;
+
+const bar = (n, total) => `
+    <div class="track"
+         role="progressbar"
+         aria-valuemin="0"
+         aria-valuemax="${total}"
+         aria-valuenow="${n}"
+         aria-label="Progress">
+
+        <div style="width:${total ? 100 * n / total : 0}%">
+        </div>
+
+    </div>
+`;
+
+function navigateTop() {
+    window.scrollTo(0, 0);
+}
+
+// ==================================================
+// WORD PRONUNCIATION
+// ==================================================
+
+function stopAudio() {
+    try {
+        window.speechSynthesis?.cancel();
+    } catch (e) {}
+}
+
+function speak(word, onError) {
+    try {
+        if (
+            !('speechSynthesis' in window) ||
+            !('SpeechSynthesisUtterance' in window)
+        ) {
+            throw Error('Audio unavailable');
+        }
+
+        stopAudio();
+
+        const u = new SpeechSynthesisUtterance(word);
+
+        u.lang = 'en-US';
+        u.rate = .78;
+
+        const voice = speechSynthesis
+            .getVoices()
+            .find(v =>
+                v.lang === 'en-US' &&
+                v.localService
+            );
+
+        if (voice) {
+            u.voice = voice;
+        }
+
+        u.onerror = e => {
+            if (
+                e.error !== 'canceled' &&
+                e.error !== 'interrupted'
+            ) {
+                onError?.();
+            }
+        };
+
+        speechSynthesis.speak(u);
+
+    } catch (e) {
+        onError?.();
+    }
+}
+
+// ==================================================
+// HOME SCREEN
+// ==================================================
+
+function home() {
+
+    stopAudio();
+
+    view = 'home';
+
+    const m = mastered();
+    const r = needsPractice().length;
+
+    app.innerHTML = `
+
+        <section class="panel welcome">
+
+            <div>
+                <p class="eyebrow">Your spelling quest</p>
+
+                <h2>Ready, little bee?</h2>
+
+                <p class="muted" style="margin:0">
+                    Learn all ${WORDS.length} school words,
+                    earn stars and become a spelling champion.
+                </p>
+            </div>
+
+            <div class="honey-art" aria-hidden="true">
+                🍯
+            </div>
+
+        </section>
+
+        <div class="stats">
+            ${stat('⭐ ' + progress.stars, 'Total stars')}
+            ${stat(m + '/' + WORDS.length, 'Mastered')}
+            ${stat(progress.rounds, 'Rounds finished')}
+        </div>
+
+        <section class="panel">
+
+            <div class="split">
+                <h3>My spelling garden</h3>
+
+                <span class="pill">
+                    ${Math.round(m / WORDS.length * 100)}%
+                </span>
+            </div>
+
+            ${bar(m, WORDS.length)}
+
+            <p class="progress-note">
+                A word is mastered when spelled correctly
+                on the first try without hints in Level 2 or 3.
+                Missed words return to practice.
+            </p>
+
+            ${r ? `
+                <button class="secondary wide" id="review">
+                    🌱 Practice ${r} tricky word${r === 1 ? '' : 's'}
+                </button>
+            ` : ''}
+
+        </section>
+
+        <section class="panel">
+
+            <h3>Choose a game</h3>
+
+            ${modes.map(([k, e, t, d], j) => `
+
+                <button class="mode"
+                        data-mode="${k}"
+                        aria-pressed="${mode === k}">
+
+                    <span class="emoji">${e}</span>
+
+                    <span>
+                        <strong>Level ${j + 1} · ${t}</strong>
+                        <small>${d}</small>
+                    </span>
+
+                    <span class="radio"
+                          aria-hidden="true"></span>
+
+                </button>
+
+            `).join('')}
+
+            <div class="fields">
+
+                <div>
+                    <label for="group">Word group</label>
+
+                    <select id="group">
+                        <option value="all">All 58 words</option>
+                        <option value="short">3–4 letters</option>
+                        <option value="medium">5 letters</option>
+                        <option value="long">6–7 letters</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="size">Round length</label>
+
+                    <select id="size">
+                        <option value="5">5 words</option>
+                        <option value="10">10 words</option>
+                        <option value="20">20 words</option>
+                        <option value="58">Whole group</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <button class="btn wide" id="start">
+                Let's play! 🐝
+            </button>
+
+            <div class="menu-actions">
+
+                <button class="secondary" id="library">
+                    📚 Study words
+                </button>
+
+                <button class="secondary" id="progress">
+                    📈 My progress
+                </button>
+
+            </div>
+
+        </section>
+
+        ${!storageAvailable ? `
+            <p class="muted">
+                Progress cannot be saved in this browser session.
+            </p>
+        ` : ''}
+
+    `;
+
+    $('group').value = group;
+    $('size').value = String(size);
+
+    $('group').onchange = e => {
+        group = e.target.value;
+    };
+
+    $('size').onchange = e => {
+        size = Number(e.target.value);
+    };
+
+    app.querySelectorAll('[data-mode]').forEach(b => {
+
+        b.onclick = () => {
+
+            mode = b.dataset.mode;
+
+            app.querySelectorAll('[data-mode]')
+                .forEach(x => {
+
+                    x.setAttribute(
+                        'aria-pressed',
+                        String(x.dataset.mode === mode)
+                    );
+                });
+        };
+    });
+
+    $('start').onclick = () =>
+        start(shuffle(groupWords()).slice(0, size));
+
+    if ($('review')) {
+        $('review').onclick = () => {
+            mode = 'spell';
+            start(shuffle(needsPractice()).slice(0, size));
+        };
+    }
+
+    $('library').onclick = library;
+    $('progress').onclick = progressPage;
+
+    navigateTop();
+}
+
+// ==================================================
+// START GAME
+// ==================================================
+
+function start(list) {
+
+    if (!list.length) return;
+
+    stopAudio();
+
+    round = [...list];
+    index = 0;
+    roundStars = 0;
+    firstTry = 0;
+    completed = 0;
+    streak = 0;
+    missed = [];
+
+    nextQuestion();
+    navigateTop();
+}
+
+function nextQuestion() {
+
+    stopAudio();
+
+    if (index >= round.length) {
+        finish();
+        return;
+    }
+
+    view = 'game';
+
+    const w = round[index][0];
+
+    let letters = shuffle([...w]);
+
+    // Prevent letters from appearing in the correct order.
+
+    if (letters.join('') === w) {
+
+        const j = letters.findIndex(
+            x => x !== letters[0]
+        );
+
+        if (j > 0) {
+            [letters[0], letters[j]] =
+                [letters[j], letters[0]];
+        }
+    }
+
+    state = {
+        letters,
+        picked: [],
+        typed: '',
+        attempts: 0,
+        assisted: false,
+        hint: false,
+        reveal: false,
+        parent: false,
+        done: false,
+        good: false,
+        message: ''
+    };
+
+    draw();
+}
+
+// ==================================================
+// GAME SCREEN
+// ==================================================
+
+function draw() {
+
+    const [word, definition] = round[index];
+
+    const tiles = mode === 'tiles';
+    const final = mode === 'final';
+
+    app.innerHTML = `
+
+        <div class="stats">
+
+            ${stat('⭐ ' + roundStars, 'Round stars')}
+
+            ${stat(
+                (index + 1) + '/' + round.length,
+                'Word'
+            )}
+
+            ${stat('🔥 ' + streak, 'Streak')}
+
+        </div>
+
+        ${bar(index + (state.done ? 1 : 0), round.length)}
+
+        <section class="panel question">
+
+            <p class="eyebrow">
+                ${modes.find(m => m[0] === mode)[2]}
+            </p>
+
+            <h2>Can you spell this word?</h2>
+
+            <button class="speak" id="speak">
+                🔊 Hear the word
+            </button>
+
+            <p class="clue">${esc(definition)}</p>
+
+            ${final ? '' : `
+
+                <p class="muted">
+                    ${word.length} letters
+
+                    ${state.hint
+                        ? ' · Starts with ' + word[0].toUpperCase()
+                        : ''}
+                </p>
+
+            `}
+
+            ${state.reveal ? `
+                <div class="answer">
+                    ${word.toUpperCase()}
+                </div>
+            ` : ''}
+
+            ${tiles ? `
+
+                <div class="letters"
+                     aria-label="Your answer">
+
+                    ${[...word].map((_, j) => `
+
+                        <span class="slot">
+
+                            ${state.picked[j] === undefined
+                                ? ''
+                                : state.letters[
+                                    state.picked[j]
+                                  ].toUpperCase()}
+
+                        </span>
+
+                    `).join('')}
+
+                </div>
+
+                <div class="letters">
+
+                    ${state.letters.map((l, j) => `
+
+                        <button class="tile"
+                                data-letter="${j}"
+
+                                ${state.picked.includes(j)
+                                    || state.done
+                                    ? 'disabled'
+                                    : ''}>
+
+                            ${l.toUpperCase()}
+
+                        </button>
+
+                    `).join('')}
+
+                </div>
+
+            ` : `
+
+                <label class="sr" for="entry">
+                    Your spelling
+                </label>
+
+                <input id="entry"
+                       class="entry"
+                       type="text"
+                       autocomplete="off"
+                       autocapitalize="none"
+                       autocorrect="off"
+                       spellcheck="false"
+                       placeholder="Type here"
+                       value="${esc(state.typed)}"
+                       ${state.done ? 'disabled' : ''}>
+
+            `}
+
+            <div id="feedback"
+                 role="status"
+                 aria-live="polite"
+                 class="feedback ${state.good ? 'good' : ''}">
+
+                ${esc(state.message)}
+
+            </div>
+
+            ${state.done ? `
+
+                <button class="btn wide" id="next">
+
+                    ${index + 1 === round.length
+                        ? 'See my results 🏆'
+                        : 'Next word →'}
+
+                </button>
+
+            ` : `
+
+                <div class="actions">
+
+                    <button class="secondary" id="clear">
+                        Clear
+                    </button>
+
+                    ${tiles ? `
+                        <button class="secondary" id="undo">
+                            ⌫ Undo
+                        </button>
+                    ` : ''}
+
+                    ${!final ? `
+                        <button class="secondary" id="hint">
+                            💡 Hint
+                        </button>
+                    ` : ''}
+
+                    <button class="secondary" id="reveal">
+                        ${final ? 'Skip word' : 'Show spelling'}
+                    </button>
+
+                </div>
+
+                <button class="btn wide" id="check">
+                    Check my spelling
+                </button>
+
+            `}
+
+            <div class="actions">
+
+                <button class="plain" id="parent">
+
+                    ${state.parent
+                        ? 'Hide parent word'
+                        : 'Parent: show word'}
+
+                </button>
+
+            </div>
+
+            ${state.parent ? `
+
+                <p class="muted">
+                    For the grown-up only:
+                    <strong>${esc(word)}</strong>
+                </p>
+
+            ` : ''}
+
+        </section>
+
+        <div style="text-align:center">
+
+            <button class="plain" id="home">
+                ← Main menu
+            </button>
+
+        </div>
+
+    `;
+
+    // Pronunciation button
+
+    $('speak').onclick = () => {
+
+        speak(word, () => {
+
+            const f = $('feedback');
+
+            if (view === 'game' && f && !state.done) {
+
+                f.className = 'feedback';
+
+                f.textContent =
+                    'Audio is unavailable. Ask a grown-up ' +
+                    'to read the word using the parent button.';
+            }
+        });
+    };
+
+    // Parent assistance
+
+    $('parent').onclick = () => {
+        state.parent = !state.parent;
+        draw();
+    };
+
+    // Return to home
+
+    $('home').onclick = () => {
+
+        if (
+            state.done ||
+            confirm(
+                'Return to the menu? Finished words are saved, ' +
+                'but this round will end.'
+            )
+        ) {
+            home();
+        }
+    };
+
+    // Next question
+
+    if (state.done) {
+
+        $('next').onclick = () => {
+            index++;
+            nextQuestion();
+        };
+
+        return;
+    }
+
+    // Letter tiles
+
+    app.querySelectorAll('[data-letter]').forEach(b => {
+
+        b.onclick = () => {
+
+            if (state.picked.length < word.length) {
+
+                state.picked.push(
+                    Number(b.dataset.letter)
+                );
+
+                draw();
+            }
+        };
+    });
+
+    // Typed answers
+
+    if ($('entry')) {
+
+        $('entry').oninput = e => {
+            state.typed = e.target.value;
+        };
+
+        $('entry').onkeydown = e => {
+
+            if (e.key === 'Enter') {
+                check();
+            }
+        };
+    }
+
+    // Clear answer
+
+    $('clear').onclick = () => {
+
+        state.typed = '';
+        state.picked = [];
+        state.message = '';
+
+        draw();
+
+        $('entry')?.focus();
+    };
+
+    // Undo last letter
+
+    if ($('undo')) {
+
+        $('undo').onclick = () => {
+            state.picked.pop();
+            draw();
+        };
+    }
+
+    // Hint
+
+    if ($('hint')) {
+
+        $('hint').onclick = () => {
+
+            state.assisted = true;
+            state.hint = true;
+            state.good = false;
+
+            state.message =
+                'You can do it! The first letter is ' +
+                word[0].toUpperCase() + '.';
+
+            draw();
+        };
+    }
+
+    // Reveal answer
+
+    $('reveal').onclick = () => {
+
+        state.assisted = true;
+        state.reveal = true;
+        state.good = false;
+        streak = 0;
+
+        if (final) {
+
+            record(false, false);
+
+            state.message =
+                'Keep practicing! ' +
+                'The correct spelling is shown above.';
+
+        } else {
+
+            state.message =
+                'Look carefully at the word, ' +
+                'then try spelling it.';
+        }
+
+        draw();
+    };
+
+    $('check').onclick = check;
+}
+
+// ==================================================
+// RECORD SCORES AND PROGRESS
+// ==================================================
+
+function record(solved, unaided) {
+
+    const w = round[index][0];
+
+    const old = progress.words[w] || {
+        mastered: false,
+        review: false,
+        seen: 0
+    };
+
+    const earned = solved
+        ? (unaided ? 3 : 1)
+        : 0;
+
+    roundStars += earned;
+    progress.stars += earned;
+
+    completed += Number(solved);
+    firstTry += Number(unaided);
+
+    streak = unaided ? streak + 1 : 0;
+
+    if (
+        !unaided &&
+        !missed.some(x => x[0] === w)
+    ) {
+        missed.push(round[index]);
+    }
+
+    progress.words[w] = {
+
+        seen: old.seen + 1,
+
+        mastered:
+            unaided && mode !== 'tiles'
+                ? true
+                : !unaided
+                    ? false
+                    : old.mastered,
+
+        review:
+            !unaided
+                ? true
+                : mode !== 'tiles'
+                    ? false
+                    : old.review
+    };
+
+    state.done = true;
+
+    save();
+}
+
+// ==================================================
+// VALIDATE SPELLING
+// ==================================================
+
+function check() {
+
+    if (state.done) return;
+
+    const w = round[index][0];
+
+    const a = (
+        mode === 'tiles'
+            ? state.picked
+                .map(j => state.letters[j])
+                .join('')
+            : state.typed
+    ).trim().toLowerCase();
+
+    if (!a) {
+
+        state.message = 'Try spelling the word first!';
+        state.good = false;
+
+        draw();
+        return;
+    }
+
+    if (a === w) {
+
+        const unaided =
+            state.attempts === 0 &&
+            !state.assisted;
+
+        record(true, unaided);
+
+        state.good = true;
+        state.reveal = true;
+
+        state.message = unaided
+
+            ? 'Amazing! You earned 3 stars! ⭐⭐⭐'
+
+            : 'Great job keeping on trying! ' +
+              'You earned 1 star. ⭐';
+
+    } else {
+
+        state.attempts++;
+        streak = 0;
+        state.good = false;
+
+        if (mode === 'final') {
+
+            record(false, false);
+
+            state.reveal = true;
+
+            state.message =
+                'Good effort! ' +
+                'The correct spelling is shown above.';
+
+        } else {
+
+            state.message =
+                'Almost! Try again. You can do it!';
+
+            state.picked = [];
+            state.typed = '';
+            state.reveal = false;
+        }
+    }
+
+    draw();
+}
+
+// ==================================================
+// RESULTS SCREEN
+// ==================================================
+
+function finish() {
+
+    view = 'results';
+
+    progress.rounds++;
+
+    save();
+
+    const pct = Math.round(
+        firstTry / round.length * 100
+    );
+
+    app.innerHTML = `
+
+        <section class="panel question">
+
+            <div class="big-emoji">
+                ${pct === 100 ? '🏆' : '🎖️'}
+            </div>
+
+            <p class="eyebrow">
+                Adventure complete
+            </p>
+
+            <h2>
+                ${pct === 100
+                    ? 'Spelling superstar!'
+                    : 'Great work, little bee!'}
+            </h2>
+
+            <p class="muted">
+                Every round helps your spelling grow.
+            </p>
+
+            <div class="stats">
+
+                ${stat(
+                    '⭐ ' + roundStars,
+                    'Stars earned'
+                )}
+
+                ${stat(
+                    firstTry + '/' + round.length,
+                    'First try'
+                )}
+
+                ${stat(
+                    pct + '%',
+                    'First-try score'
+                )}
+
+            </div>
+
+            <p class="muted">
+                ${completed} of ${round.length}
+                words completed correctly.
+            </p>
+
+            ${missed.length ? `
+
+                <h3>Words to practice again</h3>
+
+                <ul class="review">
+
+                    ${missed.map(([w, d]) => `
+
+                        <li>
+
+                            <div>
+                                <strong>${w}</strong>
+                                <span>${esc(d)}</span>
+                            </div>
+
+                            <button class="icon-btn"
+                                    data-say="${w}"
+                                    aria-label="Hear ${w}">
+                                🔊
+                            </button>
+
+                        </li>
+
+                    `).join('')}
+
+                </ul>
+
+                <button class="btn wide" id="retry">
+                    Practice ${missed.length} tricky words
+                </button>
+
+            ` : `
+
+                <p>
+                    🌟 Every word was correct on your first try!
+                </p>
+
+            `}
+
+            <div class="actions">
+
+                <button class="secondary" id="again">
+                    Play again
+                </button>
+
+                <button class="secondary" id="home">
+                    Main menu
+                </button>
+
+            </div>
+
+            <p class="muted"
+               id="audio-note"
+               role="status"></p>
+
+        </section>
+
+    `;
+
+    if ($('retry')) {
+
+        $('retry').onclick = () => {
+
+            const list = shuffle(missed);
+
+            if (mode === 'final') {
+                mode = 'spell';
+            }
+
+            start(list);
+        };
+    }
+
+    $('again').onclick = () =>
+        start(shuffle(round));
+
+    $('home').onclick = home;
+
+    wireSpeech();
+    navigateTop();
+}
+
+// ==================================================
+// PRONUNCIATION BUTTONS
+// ==================================================
+
+function wireSpeech() {
+
+    app.querySelectorAll('[data-say]').forEach(b => {
+
+        b.onclick = () => {
+
+            speak(b.dataset.say, () => {
+
+                if ($('audio-note')) {
+
+                    $('audio-note').textContent =
+                        'Audio is unavailable in this browser.';
+                }
+            });
+        };
+    });
+}
+
+// ==================================================
+// WORD LIBRARY
+// ==================================================
+
+function library() {
+
+    view = 'library';
+
+    app.innerHTML = `
+
+        <section class="panel">
+
+            <div class="split">
+
+                <h2>Study words</h2>
+
+                <button class="secondary" id="home">
+                    Back
+                </button>
+
+            </div>
+
+            <p class="muted">
+
+                All ${WORDS.length} words and definitions
+                in the original school list order.
+
+                Tap a speaker to hear a word.
+
+            </p>
+
+            <label for="search">Find a word</label>
+
+            <input id="search"
+                   class="entry"
+                   style="
+                       font-size:18px;
+                       letter-spacing:0;
+                       text-align:left;
+                       max-width:none;
+                       min-height:48px;
+                       margin:0 0 15px;
+                   "
+                   placeholder="Search words"
+                   autocomplete="off">
+
+            <div id="word-list" class="word-grid"></div>
+
+            <p id="audio-note"
+               class="muted"
+               role="status"></p>
+
+        </section>
+
+    `;
+
+    $('home').onclick = home;
+
+    const render = () => {
+
+        const q = $('search')
+            .value
+            .toLowerCase()
+            .trim();
+
+        $('word-list').innerHTML = WORDS
+
+            .filter(([w]) => w.includes(q))
+
+            .map(([w, d]) => `
+
+                <article class="word-card">
+
+                    <strong>${w}</strong>
+
+                    <small>${esc(d)}</small>
+
+                    <br>
+
+                    <button class="icon-btn"
+                            data-say="${w}"
+                            aria-label="Hear ${w}">
+                        🔊
+                    </button>
+
+                </article>
+
+            `).join('') || '<p>No matching words.</p>';
+
+        wireSpeech();
+    };
+
+    $('search').oninput = render;
+
+    render();
+    navigateTop();
+}
+
+// ==================================================
+// PROGRESS DASHBOARD
+// ==================================================
+
+function progressPage() {
+
+    view = 'progress';
+
+    const m = mastered();
+    const r = needsPractice();
+
+    app.innerHTML = `
+
+        <section class="panel">
+
+            <div class="split">
+
+                <h2>My progress</h2>
+
+                <button class="secondary" id="home">
+                    Back
+                </button>
+
+            </div>
+
+            <div class="stats">
+
+                ${stat(
+                    '⭐ ' + progress.stars,
+                    'Stars'
+                )}
+
+                ${stat(
+                    m + '/' + WORDS.length,
+                    'Mastered'
+                )}
+
+                ${stat(
+                    progress.rounds,
+                    'Rounds'
+                )}
+
+            </div>
+
+            ${bar(m, WORDS.length)}
+
+            <p class="muted">
+
+                Progress is saved on this browser
+                when local storage is available.
+
+                Mastered means a first-try correct answer
+                without hints in Level 2 or 3.
+
+            </p>
+
+            <div class="word-grid">
+
+                ${WORDS.map(([w]) => {
+
+                    const p = progress.words[w];
+
+                    return `
+
+                        <div class="word-card">
+
+                            <strong>${w}</strong>
+
+                            <small>
+
+                                ${p?.mastered
+                                    ? '✅ Mastered'
+                                    : p?.review
+                                        ? '🌱 Practice again'
+                                        : p?.seen
+                                            ? '🐝 Practiced'
+                                            : 'Not started'}
+
+                            </small>
+
+                        </div>
+
+                    `;
+
+                }).join('')}
+
+            </div>
+
+            ${r.length ? `
+
+                <div class="actions">
+
+                    <button class="btn wide" id="review">
+                        Practice tricky words
+                    </button>
+
+                </div>
+
+            ` : ''}
+
+            <div class="actions">
+
+                <button class="plain" id="reset">
+                    Reset saved progress
+                </button>
+
+            </div>
+
+        </section>
+
+    `;
+
+    $('home').onclick = home;
+
+    if ($('review')) {
+
+        $('review').onclick = () => {
+
+            mode = 'spell';
+
+            start(shuffle(r));
+        };
+    }
+
+    $('reset').onclick = () => {
+
+        if (
+            confirm(
+                'Reset all stars, mastered words ' +
+                'and completed rounds?'
+            )
+        ) {
+            progress = defaults();
+            save();
+            progressPage();
+        }
+    };
+
+    navigateTop();
+}
+
+// ==================================================
+// INITIALIZE APPLICATION
+// ==================================================
+
+home();
 
 </script>
 
-<!-- END DARK MODE FEATURE -->
+</body>
+</html>
