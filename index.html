@@ -1629,30 +1629,147 @@ function navigateTop() {
     window.scrollTo(0, 0);
 }
 
+
 /* =========================================
-   WORD PRONUNCIATION
+   CLEAR VOICE PRONUNCIATION - VERSION 1.2
 ========================================== */
 
 let activeUtterance = null;
 
+const VOICE_KEY = 'spelling-bee-voice';
+const SPEED_KEY = 'spelling-bee-speed';
+
+let selectedVoiceURI = '';
+let speakingSpeed = 0.85;
+
+// Restore saved voice preferences.
+
+try {
+
+    selectedVoiceURI =
+        localStorage.getItem(VOICE_KEY) || '';
+
+    const savedSpeed =
+        parseFloat(localStorage.getItem(SPEED_KEY));
+
+    if (
+        Number.isFinite(savedSpeed) &&
+        savedSpeed >= 0.65 &&
+        savedSpeed <= 1.15
+    ) {
+
+        speakingSpeed = savedSpeed;
+    }
+
+} catch (error) {}
+
+/* =========================================
+   AVAILABLE ENGLISH VOICES
+========================================== */
+
+function getEnglishVoices() {
+
+    if (!window.speechSynthesis) {
+        return [];
+    }
+
+    return speechSynthesis.getVoices()
+        .filter(voice =>
+            /^en(?:-|$)/i.test(
+                voice.lang.replace(/_/g, '-')
+            )
+        );
+}
+
+/* =========================================
+   SELECT RECOMMENDED VOICE
+========================================== */
+
+function getPreferredVoice() {
+
+    const voices = getEnglishVoices();
+
+    // Respect the manually selected voice.
+
+    const selected = voices.find(
+        voice =>
+            voice.voiceURI === selectedVoiceURI
+    );
+
+    if (selected) {
+        return selected;
+    }
+
+    const american = voices.filter(
+        voice =>
+            /^en[-_]US$/i.test(voice.lang)
+    );
+
+    // Prefer premium or enhanced voices.
+
+    const preferredNames = [
+
+        /premium/i,
+        /enhanced/i,
+        /natural/i,
+        /google us english/i,
+        /ava/i,
+        /samantha/i,
+        /jenny/i,
+        /aria/i,
+        /allison/i,
+        /susan/i
+
+    ];
+
+    for (const pattern of preferredNames) {
+
+        const match = american.find(
+            voice => pattern.test(voice.name)
+        );
+
+        if (match) {
+            return match;
+        }
+    }
+
+    return american.find(v => v.default)
+
+        || american[0]
+
+        || voices.find(v => v.default)
+
+        || voices[0]
+
+        || null;
+}
+
+/* =========================================
+   STOP AUDIO
+========================================== */
+
 function stopAudio() {
+
+    activeUtterance = null;
 
     try {
 
         window.speechSynthesis?.cancel();
 
     } catch (error) {}
-
-    activeUtterance = null;
 }
+
+/* =========================================
+   SPEAK CLEARLY
+========================================== */
 
 function speak(word, onError) {
 
     try {
 
         if (
-            !('speechSynthesis' in window) ||
-            !('SpeechSynthesisUtterance' in window)
+            !window.speechSynthesis ||
+            !window.SpeechSynthesisUtterance
         ) {
 
             throw new Error(
@@ -1662,35 +1779,43 @@ function speak(word, onError) {
 
         stopAudio();
 
+        const spokenText =
+            `Your word is ${word}. ${word}.`;
+
         const utterance =
-            new SpeechSynthesisUtterance(word);
+            new SpeechSynthesisUtterance(
+                spokenText
+            );
 
-        utterance.lang = 'en-US';
-
-        utterance.rate = 0.78;
-        utterance.pitch = 1;
-        utterance.volume = 1;
-
-        const voices =
-            speechSynthesis.getVoices();
-
-        const voice = voices.find(v =>
-
-            v.lang === 'en-US' &&
-            v.localService
-
-        ) || voices.find(v =>
-
-            v.lang === 'en-US'
-
-        );
+        const voice = getPreferredVoice();
 
         if (voice) {
 
             utterance.voice = voice;
         }
 
+        utterance.lang =
+            voice ? voice.lang : 'en-US';
+
+        utterance.rate = speakingSpeed;
+        utterance.pitch = 1.0;
+        utterance.volume = 1.0;
+
+        utterance.onend = () => {
+
+            if (activeUtterance === utterance) {
+
+                activeUtterance = null;
+            }
+        };
+
         utterance.onerror = event => {
+
+            if (activeUtterance !== utterance) {
+                return;
+            }
+
+            activeUtterance = null;
 
             if (
                 event.error !== 'canceled' &&
@@ -1698,14 +1823,6 @@ function speak(word, onError) {
             ) {
 
                 onError?.();
-            }
-        };
-
-        utterance.onend = () => {
-
-            if (activeUtterance === utterance) {
-
-                activeUtterance = null;
             }
         };
 
@@ -1718,6 +1835,259 @@ function speak(word, onError) {
         onError?.();
     }
 }
+
+/* =========================================
+   CREATE VOICE SETTINGS PANEL
+========================================== */
+
+function createVoiceSettings() {
+
+    const panel = document.createElement(
+        'details'
+    );
+
+    panel.className = 'panel';
+    panel.id = 'voice-settings';
+
+    panel.innerHTML = `
+
+        <summary style="
+            cursor:pointer;
+            font-weight:750;
+            color:var(--purple-dark);
+        ">
+
+            🔊 Voice settings
+
+        </summary>
+
+        <div style="margin-top:16px">
+
+            <label for="voice-select">
+
+                Choose pronunciation voice
+
+            </label>
+
+            <select id="voice-select">
+
+                <option value="">
+
+                    Automatic — Recommended
+
+                </option>
+
+            </select>
+
+            <div style="margin-top:16px">
+
+                <label for="voice-speed">
+
+                    Speaking speed:
+
+                    <span id="speed-display">
+
+                        ${speakingSpeed.toFixed(2)}x
+
+                    </span>
+
+                </label>
+
+                <input
+                    id="voice-speed"
+                    type="range"
+                    min="0.65"
+                    max="1.15"
+                    step="0.05"
+                    value="${speakingSpeed}"
+                    style="
+                        width:100%;
+                        accent-color:var(--purple);
+                    ">
+
+                <div style="
+                    display:flex;
+                    justify-content:space-between;
+                " class="muted">
+
+                    <span>Slower</span>
+                    <span>Faster</span>
+
+                </div>
+
+            </div>
+
+            <button
+                id="test-voice"
+                class="secondary wide"
+                style="margin-top:15px">
+
+                ▶ Test pronunciation
+
+            </button>
+
+            <p
+                id="voice-status"
+                class="muted"
+                role="status"
+                style="margin:12px 0 0">
+
+                Each spelling word is repeated twice.
+                Your preferences are saved automatically.
+
+            </p>
+
+        </div>
+
+    `;
+
+    document.querySelector('header')
+        .insertAdjacentElement(
+            'afterend',
+            panel
+        );
+
+    const voiceSelect =
+        document.getElementById('voice-select');
+
+    const speedInput =
+        document.getElementById('voice-speed');
+
+    const speedDisplay =
+        document.getElementById('speed-display');
+
+    const voiceStatus =
+        document.getElementById('voice-status');
+
+    function populateVoices() {
+
+        const voices = getEnglishVoices()
+            .sort((a, b) => {
+
+                const aUS =
+                    /^en[-_]US$/i.test(a.lang);
+
+                const bUS =
+                    /^en[-_]US$/i.test(b.lang);
+
+                if (aUS !== bUS) {
+                    return aUS ? -1 : 1;
+                }
+
+                return a.name.localeCompare(
+                    b.name
+                );
+            });
+
+        voiceSelect.innerHTML = '';
+
+        const automatic =
+            document.createElement('option');
+
+        automatic.value = '';
+
+        automatic.textContent =
+            'Automatic — Recommended';
+
+        voiceSelect.appendChild(automatic);
+
+        voices.forEach(voice => {
+
+            const option =
+                document.createElement('option');
+
+            option.value = voice.voiceURI;
+
+            option.textContent =
+                `${voice.name} (${voice.lang})`;
+
+            voiceSelect.appendChild(option);
+        });
+
+        voiceSelect.value =
+            voices.some(
+                v =>
+                    v.voiceURI === selectedVoiceURI
+            )
+                ? selectedVoiceURI
+                : '';
+    }
+
+    voiceSelect.addEventListener(
+        'change',
+        () => {
+
+            selectedVoiceURI =
+                voiceSelect.value;
+
+            try {
+
+                localStorage.setItem(
+                    VOICE_KEY,
+                    selectedVoiceURI
+                );
+
+            } catch (error) {}
+        }
+    );
+
+    speedInput.addEventListener(
+        'input',
+        () => {
+
+            speakingSpeed =
+                Number(speedInput.value);
+
+            speedDisplay.textContent =
+                speakingSpeed.toFixed(2) + 'x';
+
+            try {
+
+                localStorage.setItem(
+                    SPEED_KEY,
+                    String(speakingSpeed)
+                );
+
+            } catch (error) {}
+        }
+    );
+
+    document.getElementById('test-voice')
+        .addEventListener('click', () => {
+
+            const voice = getPreferredVoice();
+
+            voiceStatus.textContent = voice
+
+                ? `Current voice: ${voice.name}`
+
+                : 'Using the device default voice.';
+
+            speak('butterfly', () => {
+
+                voiceStatus.textContent =
+                    'Audio is unavailable in this browser.';
+            });
+        });
+
+    populateVoices();
+
+    if (window.speechSynthesis) {
+
+        speechSynthesis.addEventListener(
+            'voiceschanged',
+            populateVoices
+        );
+    }
+}
+
+// Initialize pronunciation settings.
+
+createVoiceSettings();
+
+/* =========================================
+   END CLEAR VOICE PRONUNCIATION
+========================================== */
 
 /* =========================================
    HOME SCREEN
